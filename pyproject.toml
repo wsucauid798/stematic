@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stematic"
+version = "0.0.1"
+description = "A focused Windows desktop app for music stem separation."
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "PySide6-Essentials>=6.8,<7",
+]
+
+[project.optional-dependencies]
+inference = [
+    "audio-separator[cpu]>=0.44.2,<0.45",
+    "beartype>=0.22.9,<0.23",
+    "imageio-ffmpeg>=0.6,<0.7",
+    "numpy>=2,<3",
+    "soundfile>=0.12,<1",
+]
+dev = [
+    "pytest>=8.3,<10",
+    "pytest-cov>=6,<8",
+]
+
+[project.scripts]
+stematic = "stematic.main:main"
+stematic-worker = "stematic.worker:main"
+stematic-evaluate = "stematic.evaluation:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stematic = [
+    "qml/*.qml",
+    "qml/*.svg",
+    "assets/branding/*.svg",
+    "assets/branding/*.png",
+    "assets/branding/*.ico",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.uv]
+# audio-separator declares diffq-fixed on Windows even though Stematic does not
+# use it. The package does not publish a Python 3.14 wheel.
+exclude-dependencies = [
+    { package = { name = "audio-separator" }, dependencies = ["diffq-fixed"] },
+]
+# audio-separator pins beartype 0.18, which cannot resolve its RoFormer type
+# annotations on Python 3.14. Version 0.22 supports the same annotations.
+override-dependencies = [
+    "beartype>=0.22.9,<0.23",
+]
